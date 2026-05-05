@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>JCG · Master Task Board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0f0f0f;
+  --surface:#181818;
+  --surface2:#222;
+  --border:#2a2a2a;
+  --border2:#383838;
+  --text:#f0ede8;
+  --text2:#888;
+  --text3:#555;
+  --accent:#c8a96e;
+  --accent2:#8b6f3e;
+  --success:#4a9c6d;
+  --warn:#c4873a;
+  --danger:#a04a4a;
+  --radius:10px;
+  --font:'DM Sans',sans-serif;
+  --mono:'DM Mono',monospace;
+}
+html,body{
+  font-family:var(--font);
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+}
+a{color:var(--accent);text-decoration:none;}
+a:hover{text-decoration:underline;}
+
+/* Layout */
+.app{max-width:780px;margin:0 auto;padding:0 16px 80px;}
+
+/* Top bar */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:20px 0 0;
+  border-bottom:1px solid var(--border);
+  padding-bottom:16px;
+  margin-bottom:20px;
+}
+.logo{
+  font-size:11px;font-weight:500;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--accent);font-family:var(--mono);
+}
+.sync{
+  font-size:11px;color:var(--text3);font-family:var(--mono);
+  display:flex;align-items:center;gap:6px;
+}
+.sdot{
+  width:6px;height:6px;border-radius:50%;
+  background:var(--success);flex-shrink:0;
+}
+.sdot.saving{background:var(--warn);animation:pulse .8s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* Hero */
+.hero{margin-bottom:24px;}
+.hero h1{
+  font-size:28px;font-weight:300;letter-spacing:-.025em;
+  line-height:1.2;color:var(--text);
+}
+.hero h1 em{font-style:normal;color:var(--accent);font-weight:500;}
+.prow{display:flex;align-items:center;gap:12px;margin-top:14px;}
+.ptrack{flex:1;height:2px;background:var(--border2);border-radius:2px;overflow:hidden;}
+.pfill{height:100%;background:var(--accent);border-radius:2px;transition:width .4s ease;}
+.pct{
+  font-size:11px;color:var(--text2);font-family:var(--mono);
+  min-width:56px;text-align:right;
+}
+
+/* Stats row */
+.stats{
+  display:flex;gap:20px;margin-bottom:20px;
+}
+.stat{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:12px 16px;flex:1;
+}
+.stat-num{font-size:22px;font-weight:500;color:var(--text);font-family:var(--mono);}
+.stat-lbl{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;margin-top:2px;}
+
+/* Tabs */
+.tabs{
+  display:flex;border-bottom:1px solid var(--border);
+  margin-bottom:0;overflow-x:auto;scrollbar-width:none;
+}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{
+  font-size:12px;padding:11px 16px;cursor:pointer;
+  border-bottom:2px solid transparent;color:var(--text3);
+  white-space:nowrap;transition:all .12s;user-select:none;
+}
+.tab.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:500;}
+.tab:hover:not(.on){color:var(--text2);}
+.cnt{
+  display:inline-block;background:var(--surface2);color:var(--text3);
+  font-size:10px;padding:1px 5px;border-radius:3px;
+  margin-left:4px;font-family:var(--mono);
+}
+.tab.on .cnt{background:var(--accent2);color:var(--accent);}
+
+/* List */
+.phmeta{
+  font-size:10px;color:var(--text3);font-family:var(--mono);
+  text-transform:uppercase;letter-spacing:.07em;
+  padding:14px 0 8px;
+}
+.task{
+  display:flex;align-items:flex-start;gap:12px;
+  padding:10px 10px;border-radius:8px;cursor:pointer;
+  transition:background .1s;border:1px solid transparent;
+}
+.task:hover{background:var(--surface);border-color:var(--border);}
+.task.done{opacity:.4;}
+.task.done .tt{text-decoration:line-through;}
+.chk{
+  width:20px;height:20px;border-radius:50%;
+  border:1px solid var(--border2);flex-shrink:0;
+  margin-top:1px;display:flex;align-items:center;
+  justify-content:center;transition:all .15s;
+}
+.task.done .chk{background:var(--success);border-color:var(--success);}
+.chksvg{display:none;}
+.task.done .chksvg{display:block;}
+.tbody{flex:1;min-width:0;}
+.tt{font-size:13.5px;line-height:1.5;color:var(--text);}
+.tm{font-size:11px;color:var(--text3);margin-top:3px;line-height:1.4;}
+.divider{height:1px;background:var(--border);margin:8px 0 4px;}
+.dtoggle{
+  font-size:11px;color:var(--text3);background:none;border:none;
+  cursor:pointer;font-family:var(--font);padding:6px 0;
+}
+.dtoggle:hover{color:var(--text2);}
+.empty{
+  font-size:13px;color:var(--text3);text-align:center;
+  padding:36px 0;font-family:var(--mono);
+}
+
+/* Add block */
+.addblock{
+  margin-top:20px;background:var(--surface);
+  border:1px solid var(--border2);border-radius:var(--radius);padding:16px;
+}
+.addblock-label{
+  font-size:10px;color:var(--text3);text-transform:uppercase;
+  letter-spacing:.08em;font-family:var(--mono);margin-bottom:10px;
+}
+.addrow{display:flex;gap:8px;flex-wrap:wrap;}
+.ainput{
+  flex:1;min-width:200px;
+  background:var(--bg);border:1px solid var(--border2);
+  border-radius:8px;padding:11px 14px;font-size:13px;
+  color:var(--text);font-family:var(--font);outline:none;
+  transition:border-color .15s;
+}
+.ainput::placeholder{color:var(--text3);}
+.ainput:focus{border-color:var(--accent2);}
+.asel{
+  background:var(--bg);border:1px solid var(--border2);
+  border-radius:8px;padding:11px 10px;font-size:12px;
+  color:var(--text2);font-family:var(--font);
+  outline:none;cursor:pointer;min-width:120px;
+}
+.asel option{background:var(--bg);}
+.asel:focus{border-color:var(--accent2);}
+.abtn{
+  background:var(--accent);border:none;border-radius:8px;
+  padding:11px 20px;font-size:13px;font-weight:500;
+  color:#0f0f0f;font-family:var(--font);cursor:pointer;
+  transition:opacity .12s;white-space:nowrap;
+}
+.abtn:hover{opacity:.8;}
+.abtn:active{opacity:.65;}
+
+/* Delete task */
+.task-wrap{position:relative;}
+.del-btn{
+  display:none;position:absolute;right:6px;top:50%;
+  transform:translateY(-50%);background:none;border:none;
+  color:var(--text3);cursor:pointer;font-size:16px;
+  padding:4px 6px;line-height:1;border-radius:4px;
+}
+.task-wrap:hover .del-btn{display:block;}
+.del-btn:hover{color:var(--danger);}
+
+/* Footer */
+.footer{
+  margin-top:40px;padding-top:16px;
+  border-top:1px solid var(--border);
+  font-size:11px;color:var(--text3);
+  font-family:var(--mono);text-align:center;
+  line-height:1.8;
+}
+.footer a{color:var(--text3);}
+
+/* Responsive */
+@media(max-width:500px){
+  .hero h1{font-size:22px;}
+  .stats{gap:8px;}
+  .stat{padding:10px 12px;}
+  .stat-num{font-size:18px;}
+  .addrow{flex-direction:column;}
+  .asel,.abtn,.ainput{width:100%;min-width:unset;}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="logo">Jumbo Construction Group</div>
+    <div class="sync">
+      <div class="sdot" id="sdot"></div>
+      <span id="slbl">Saved locally</span>
+    </div>
+  </div>
+
+  <div class="hero">
+    <h1>Master<br><em>Task Board</em></h1>
+    <div class="prow">
+      <div class="ptrack"><div class="pfill" id="pfill" style="width:0%"></div></div>
+      <div class="pct" id="pct">0 / 0</div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-num" id="s-total">0</div><div class="stat-lbl">Total tasks</div></div>
+    <div class="stat"><div class="stat-num" id="s-done">0</div><div class="stat-lbl">Completed</div></div>
+    <div class="stat"><div class="stat-num" id="s-rem">0</div><div class="stat-lbl">Remaining</div></div>
+  </div>
+
+  <div class="tabs" id="tabs"></div>
+  <div id="list"></div>
+
+  <div class="addblock">
+    <div class="addblock-label">Add a task or reminder</div>
+    <div class="addrow">
+      <input class="ainput" id="ainput" placeholder="Type a task and press Enter..."/>
+      <select class="asel" id="asel">
+        <option value="0">Phase 1</option>
+        <option value="1">Phase 2</option>
+        <option value="2">Phase 3</option>
+        <option value="3">Business Qs</option>
+        <option value="4">Reminders</option>
+      </select>
+      <button class="abtn" onclick="addTask()">+ Add</button>
+    </div>
+  </div>
+
+  <div class="footer">
+    JCG Task Board &nbsp;·&nbsp; Data saved in your browser &nbsp;·&nbsp;
+    Built with Claude
+  </div>
+</div>
+
+<script>
+const PHASES = [
+  {l:"Phase 1", s:"Week 1–2 · Foundation setup"},
+  {l:"Phase 2", s:"Week 3–4 · Activate client loop"},
+  {l:"Phase 3", s:"Month 2+ · Optimize & scale"},
+  {l:"Business Qs", s:"Critical decisions to resolve"},
+  {l:"Reminders", s:"Ongoing & added by you"},
+];
+
+const DEFAULTS = [
+  [
+    {t:"Sign up for Jobber (Core plan ~$69/mo) — set up company profile, logo, brand colors", m:"jobber.com"},
+    {t:"Sign up for PandaDoc Essentials (~$19/mo) — build master quote/proposal template from brand deck", m:"Allow 3–4 hours for template setup"},
+    {t:"Set up Zelle with a dedicated business phone number or email", m:"Use a separate number from personal"},
+    {t:"Create a Stripe account — connects inside Jobber for credit card + ACH", m:"stripe.com"},
+    {t:"Build a Standard Scope of Work checklist for your 3–5 most common job types", m:"Ask Claude: 'draft a scope of work checklist for a bathroom reno'"},
+    {t:"Decide your payment processing fee policy — absorb, pass to client, or incentivize ACH/check", m:"~$580 in card fees on a $20k job at 2.9%"},
+    {t:"Get a residential contract template reviewed by an attorney (~$200–$400 one-time)", m:"Covers lien waiver, deposit terms, dispute resolution"},
+    {t:"Define and document your change order policy before any job starts", m:"Build as an addendum into every PandaDoc template"},
+  ],
+  [
+    {t:"Map each Jobber job stage to a client-facing milestone", m:"e.g. Demo Complete, Rough-In Done, Final Walk"},
+    {t:"Turn on Jobber automated emails: quote follow-up, deposit reminder, job completion", m:"Settings > Automations inside Jobber"},
+    {t:"Enable Jobber Client Hub — clients sign, pay, and track from one branded link", m:"Test end-to-end with one real client first"},
+    {t:"Set deposit policy: 30–50% upfront, remainder on completion — bake into all templates", m:""},
+    {t:"Create progress update template: 3 photos + 2-sentence summary at job midpoint", m:"Your hospitality differentiator — ~5 min per job"},
+    {t:"Build a client intake form to send before every site visit", m:"Budget range, timeline, existing conditions, decision-maker"},
+    {t:"Define standard payment terms on all invoices (e.g. Net 3 on final invoice)", m:""},
+  ],
+  [
+    {t:"Add before/after photo workflow to every job using Jobber mobile app", m:"Feeds your marketing and future quotes"},
+    {t:"Build post-job follow-up: thank-you at completion, Google review at day 3, referral ask at week 2", m:"All automatable inside Jobber"},
+    {t:"Start tracking actual vs. estimated labor hours and material costs per job", m:"After 10 jobs you'll have your own pricing model"},
+    {t:"Track change order frequency by job type to improve upfront scopes", m:""},
+    {t:"Evaluate Jobber Connect plan (~$169/mo) once you hit 5+ concurrent active jobs", m:"Unlocks two-way texting and more automations"},
+    {t:"Use Claude to generate first-draft scopes, client summaries, and progress updates", m:"Say: 'Write a progress update — demo done, cabinets in, tile starting Monday'"},
+  ],
+  [
+    {t:"Payment fees: decide your policy for card vs ACH vs Zelle/check before first job", m:"Decision required upfront"},
+    {t:"Legal: get your residential construction contract template attorney-reviewed", m:"One-time investment that protects every future job"},
+    {t:"Change orders: define written sign-off process before any work begins", m:"Verbal agreements = lost margin"},
+    {t:"Client intake: what info do you need before every site visit? Build a standard form", m:""},
+    {t:"Data tracking: how will you log actual vs. estimated costs per job?", m:"Jobber job costing or a simple spreadsheet works fine at first"},
+    {t:"Does your signed quote serve as your contract, or do you need a separate document?", m:"Resolve this with your attorney"},
+    {t:"Subcontractors: define your pass-through cost policy — markup % or cost-plus?", m:""},
+    {t:"Insurance: confirm GL and workers comp coverage is current before your first job", m:""},
+  ],
+  [],
+];
+
+const KEY = 'jcg_taskboard_v4';
+let data, activeTab = 0, showDone = false, saveTimer = null;
+
+function uid() {
+  return Math.random().toString(36).slice(2) + Date.now().toString(36);
+}
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) { data = JSON.parse(raw); return; }
+  } catch(e) {}
+  data = DEFAULTS.map(g => g.map(x => ({...x, done: false, id: uid()})));
+}
+
+function saveData() {
+  const dot = document.getElementById('sdot');
+  const lbl = document.getElementById('slbl');
+  dot.className = 'sdot saving';
+  lbl.textContent = 'Saving…';
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(data));
+      dot.className = 'sdot';
+      lbl.textContent = 'Saved locally';
+    } catch(e) {
+      dot.className = 'sdot';
+      dot.style.background = 'var(--danger)';
+      lbl.textContent = 'Save error';
+    }
+  }, 600);
+}
+
+function renderTabs() {
+  document.getElementById('tabs').innerHTML = PHASES.map((p, i) => {
+    const rem = data[i].filter(x => !x.done).length;
+    return `<div class="tab${i === activeTab ? ' on' : ''}" onclick="setTab(${i})">${p.l}<span class="cnt">${rem}</span></div>`;
+  }).join('');
+}
+
+function taskHTML(x) {
+  return `<div class="task-wrap">
+    <div class="task${x.done ? ' done' : ''}" onclick="toggleTask('${x.id}')">
+      <div class="chk">
+        <svg class="chksvg" width="10" height="10" viewBox="0 0 10 10" fill="none"
+          stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M1.5 5L4 7.5L8.5 2.5"/>
+        </svg>
+      </div>
+      <div class="tbody">
+        <div class="tt">${x.t}</div>
+        ${x.m ? `<div class="tm">${x.m}</div>` : ''}
+      </div>
+    </div>
+    <button class="del-btn" onclick="deleteTask('${x.id}')" title="Delete">×</button>
+  </div>`;
+}
+
+function renderList() {
+  const g = data[activeTab];
+  const pend = g.filter(x => !x.done);
+  const done = g.filter(x => x.done);
+  let h = `<div class="phmeta">${PHASES[activeTab].s}</div>`;
+
+  if (!pend.length && !done.length) {
+    h += `<div class="empty">No tasks yet — add one below</div>`;
+  }
+
+  pend.forEach(x => { h += taskHTML(x); });
+
+  if (done.length) {
+    h += `<div class="divider"></div>
+      <button class="dtoggle" onclick="toggleDone()">
+        ${showDone ? '▾ Hide' : '▸ Show'} ${done.length} completed
+      </button>`;
+    if (showDone) done.forEach(x => { h += taskHTML(x); });
+  }
+
+  document.getElementById('list').innerHTML = h;
+  updateStats();
+}
+
+function updateStats() {
+  const all = data.flat();
+  const total = all.length;
+  const done = all.filter(x => x.done).length;
+  const pct = total ? Math.round(done / total * 100) : 0;
+  document.getElementById('pfill').style.width = pct + '%';
+  document.getElementById('pct').textContent = `${done} / ${total}`;
+  document.getElementById('s-total').textContent = total;
+  document.getElementById('s-done').textContent = done;
+  document.getElementById('s-rem').textContent = total - done;
+}
+
+function toggleTask(id) {
+  data.forEach(g => g.forEach(x => { if (x.id === id) x.done = !x.done; }));
+  saveData(); renderTabs(); renderList();
+}
+
+function deleteTask(id) {
+  data = data.map(g => g.filter(x => x.id !== id));
+  saveData(); renderTabs(); renderList();
+}
+
+function setTab(i) { activeTab = i; showDone = false; renderTabs(); renderList(); }
+function toggleDone() { showDone = !showDone; renderList(); }
+
+function addTask() {
+  const inp = document.getElementById('ainput');
+  const sel = document.getElementById('asel');
+  const txt = inp.value.trim();
+  if (!txt) return;
+  data[+sel.value].push({t: txt, m: '', done: false, id: uid()});
+  inp.value = '';
+  saveData();
+  setTab(+sel.value);
+}
+
+document.getElementById('ainput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') addTask();
+});
+
+loadData();
+renderTabs();
+renderList();
+</script>
+</body>
+</html>
